@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "name": "trail-signal",
+  "summary": "本地 HTTP 服务记录和处理公园步道设施观察",
+  "user_roles": [
+    "巡护员",
+    "值班协调员",
+    "区域主管"
+  ],
+  "entities": [
+    "observation",
+    "team",
+    "event"
+  ],
+  "workflows": [
+    {
+      "id": "record-observation",
+      "name": "记录观察",
+      "actor": "巡护员",
+      "entry": "POST /observations",
+      "steps": [
+        "校验现场观察字段",
+        "写入本地 JSON 并生成事件"
+      ],
+      "success": "返回新观察编号",
+      "failure": "非法严重程度或空位置返回可识别错误",
+      "verification": "report 后 list 能看到标题"
+    },
+    {
+      "id": "triage-observation",
+      "name": "分级观察",
+      "actor": "值班协调员",
+      "entry": "POST /observations/{id}/triage",
+      "steps": [
+        "加载待处理观察",
+        "计算并保存优先级"
+      ],
+      "success": "观察进入 triaged 状态",
+      "failure": "不存在的观察或已关闭观察返回错误",
+      "verification": "triage 后 list 显示 priority"
+    },
+    {
+      "id": "assign-team",
+      "name": "分派小组",
+      "actor": "值班协调员",
+      "entry": "POST /observations/{id}/assign",
+      "steps": [
+        "检查观察已分级",
+        "验证维护小组并保存责任人"
+      ],
+      "success": "观察进入 assigned 状态",
+      "failure": "未知小组或未分级观察返回错误",
+      "verification": "assign 后 list 显示 team"
+    },
+    {
+      "id": "close-observation",
+      "name": "关闭观察",
+      "actor": "维护小组",
+      "entry": "POST /observations/{id}/close",
+      "steps": [
+        "校验关闭说明",
+        "保存关闭结果并追加事件"
+      ],
+      "success": "观察进入 closed 状态",
+      "failure": "未分派观察或空关闭说明返回错误",
+      "verification": "close 后 summary 统计 closed"
+    },
+    {
+      "id": "summarize-progress",
+      "name": "汇总进度",
+      "actor": "区域主管",
+      "entry": "GET /summary",
+      "steps": [
+        "读取观察和事件",
+        "按状态与优先级生成指标"
+      ],
+      "success": "打印可读进度摘要",
+      "failure": "数据文件损坏返回错误",
+      "verification": "summary 输出状态计数"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/domain",
+      "workflow_ids": [
+        "record-observation",
+        "triage-observation",
+        "assign-team",
+        "close-observation",
+        "summarize-progress"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "workflow_ids": [
+        "record-observation",
+        "triage-observation",
+        "assign-team",
+        "close-observation",
+        "summarize-progress"
+      ]
+    },
+    {
+      "package": "internal/validate",
+      "workflow_ids": [
+        "record-observation",
+        "triage-observation",
+        "assign-team",
+        "close-observation"
+      ]
+    },
+    {
+      "package": "internal/intake",
+      "workflow_ids": [
+        "record-observation"
+      ]
+    },
+    {
+      "package": "internal/triage",
+      "workflow_ids": [
+        "triage-observation"
+      ]
+    },
+    {
+      "package": "internal/assignment",
+      "workflow_ids": [
+        "assign-team"
+      ]
+    },
+    {
+      "package": "internal/lifecycle",
+      "workflow_ids": [
+        "close-observation"
+      ]
+    },
+    {
+      "package": "internal/report",
+      "workflow_ids": [
+        "summarize-progress"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "report API",
+      "workflow_ids": [
+        "record-observation"
+      ]
+    },
+    {
+      "name": "triage API",
+      "workflow_ids": [
+        "triage-observation"
+      ]
+    },
+    {
+      "name": "assign API",
+      "workflow_ids": [
+        "assign-team"
+      ]
+    },
+    {
+      "name": "close API",
+      "workflow_ids": [
+        "close-observation"
+      ]
+    },
+    {
+      "name": "summary API",
+      "workflow_ids": [
+        "summarize-progress"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "TRAILSIGNAL_STORE=/tmp/trailsignal-service.json go run ./cmd/trailsignal-server",
+    "health": {
+      "url": "http://127.0.0.1:18080/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18080/observations",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"title\":\"API sign\",\"location\":\"North Ridge\",\"details\":\"Loose marker\",\"severity\":3}",
+      "contains": "obs-0001"
+    },
+    "startup_timeout_seconds": 30
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "record-observation",
+      "url": "http://127.0.0.1:18080/observations",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"title\":\"Record sign\",\"location\":\"North Ridge\",\"details\":\"Loose marker\",\"severity\":3}",
+      "contains": "Record Sign"
+    },
+    {
+      "workflow_id": "triage-observation",
+      "url": "http://127.0.0.1:18080/observations/obs-0002/triage",
+      "method": "POST",
+      "status": 200,
+      "body": "{}",
+      "contains": "triaged"
+    },
+    {
+      "workflow_id": "assign-team",
+      "url": "http://127.0.0.1:18080/observations/obs-0002/assign",
+      "method": "POST",
+      "status": 200,
+      "body": "{\"team\":\"ridge\"}",
+      "contains": "ridge"
+    },
+    {
+      "workflow_id": "close-observation",
+      "url": "http://127.0.0.1:18080/observations/obs-0002/close",
+      "method": "POST",
+      "status": 200,
+      "body": "{\"note\":\"Replaced and checked\"}",
+      "contains": "closed"
+    },
+    {
+      "workflow_id": "summarize-progress",
+      "url": "http://127.0.0.1:18080/summary",
+      "method": "GET",
+      "status": 200,
+      "contains": "Total"
+    }
+  ]
+}
