@@ -21,7 +21,7 @@ func (s Status) Terminal() bool { return s == StatusClosed }
 func (s Status) CanMoveTo(next Status) bool {
 	switch s {
 	case StatusOpen:
-		return next == StatusAssigned
+		return next == StatusTriaged || next == StatusAssigned
 	case StatusTriaged:
 		return next == StatusAssigned
 	case StatusAssigned:

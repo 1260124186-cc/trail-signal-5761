@@ -69,7 +69,7 @@ func (s *Server) action(w http.ResponseWriter, r *http.Request) {
 	var out domain.Observation
 	var err error
 	switch operation {
-	case "triage_v2":
+	case "triage":
 		out, err = s.app.Triage.Triage(id)
 	case "assign":
 		out, err = s.app.Assignment.Assign(id, in.Team)

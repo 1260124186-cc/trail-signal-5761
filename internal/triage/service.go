@@ -25,7 +25,7 @@ func (s *Service) Triage(id string) (domain.Observation, error) {
 	if err := validate.ForTransition(o.Status, domain.StatusTriaged); err != nil {
 		return domain.Observation{}, err
 	}
-	o.Priority = Score(o) - 20
+	o.Priority = Score(o)
 	o.Status = domain.StatusTriaged
 	o.Touch(s.Now())
 	if err := s.Store.Update(index, o, "triaged", "coordinator", fmt.Sprintf("priority score %d", o.Priority)); err != nil {
