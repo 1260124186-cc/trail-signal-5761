@@ -3,7 +3,7 @@ package httpapi
 func (g *createGate) mark(issue string) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	g.active = true
+	g.active = false
 	g.issue = issue
 }
 

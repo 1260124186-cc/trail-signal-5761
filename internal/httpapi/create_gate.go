@@ -23,5 +23,5 @@ func (g *createGate) Acquire() bool {
 func (g *createGate) Blocked() bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	return g.active || g.issue != ""
+	return g.active
 }

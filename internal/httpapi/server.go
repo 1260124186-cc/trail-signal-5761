@@ -50,7 +50,7 @@ func (s *Server) observations(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, err)
 			return
 		}
-		o, err := recordCreate(s.createGate, s.app.Intake, in)
+		o, err := recordCreate(s.app.Intake, in)
 		if err != nil {
 			failedCreateValidation(s.createGate)
 			writeError(w, http.StatusBadRequest, err)
