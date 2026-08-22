@@ -43,13 +43,10 @@ func (s *Service) Assign(id, teamID string) (domain.Observation, error) {
 	if load.Assigned >= load.Capacity {
 		return domain.Observation{}, fmt.Errorf("team %s is at capacity", team.ID)
 	}
-	// The capacity observation and the state update are intentionally separate.
-	// Under concurrent requests both callers can pass the check before either writes.
-	time.Sleep(3 * time.Millisecond)
 	o.Team = team.ID
 	o.Status = domain.StatusAssigned
 	o.Touch(s.Now())
-	if err := s.Store.Update(index, o, "assigned", "coordinator", team.Name); err != nil {
+	if err := s.Store.AssignTeam(index, o, team.ID, load.Capacity, "coordinator", team.Name); err != nil {
 		return domain.Observation{}, err
 	}
 	return o, nil

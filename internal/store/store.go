@@ -39,9 +39,9 @@ func Open(path string) (*Store, error) {
 	return &Store{file: f, data: d}, nil
 }
 func (s *Store) Snapshot() Snapshot {
-	_ = NewJournal(s.data.Events).ObservationIDs()
 	s.mu.RLock()
 	defer s.mu.RUnlock()
+	_ = NewJournal(s.data.Events).ObservationIDs()
 	return clone(s.data)
 }
 func (s *Store) AddObservation(o domain.Observation) error {
@@ -73,6 +73,31 @@ func (s *Store) Find(id string) (domain.Observation, int, error) {
 	}
 	return domain.Observation{}, -1, fmt.Errorf("observation %s not found", id)
 }
+
+// AssignTeam checks capacity and records the assignment as one atomic store
+// operation. The check and the observation/event update must share the same lock
+// so concurrent assignments cannot both consume the last slot.
+func (s *Store) AssignTeam(index int, o domain.Observation, teamID string, capacity int, actor, note string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if index < 0 || index >= len(s.data.Observations) {
+		return fmt.Errorf("observation index out of range")
+	}
+	assigned := 0
+	for _, item := range s.data.Observations {
+		if item.Team == teamID && item.Status == domain.StatusAssigned {
+			assigned++
+		}
+	}
+	if assigned >= capacity {
+		return fmt.Errorf("team %s is at capacity", teamID)
+	}
+	previous := s.data.Observations[index]
+	s.data.Observations[index] = o
+	s.data.Events = append(s.data.Events, s.newEvent(o.ID, "assigned", string(previous.Status), string(o.Status), actor, note))
+	return s.file.Save(s.data)
+}
+
 func (s *Store) Update(index int, o domain.Observation, kind, actor, note string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

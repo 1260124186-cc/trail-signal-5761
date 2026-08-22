@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "project_dir": "/Users/zhangchengcheng/work/ai-project/Trea/go-cc/go-cc-00048/2026-08-22/trail-signal__017/env",
+  "bug_dir": "/Users/zhangchengcheng/work/ai-project/Trea/go-cc/go-cc-00048/2026-08-22/trail-signal__017",
+  "manifest": "/Users/zhangchengcheng/work/ai-project/Trea/go-cc/go-cc-00048/2026-08-22/trail-signal__017/env/difficulty_manifest.json",
+  "mechanism": "",
+  "workflow_id": "",
+  "chain_packages": [],
+  "errors": [
+    "缺少私有难度清单: difficulty_manifest.json"
+  ]
+}

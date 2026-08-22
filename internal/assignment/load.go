@@ -18,7 +18,7 @@ func BuildLoads(teams []domain.Team, items []domain.Observation) []Load {
 	for _, team := range teams {
 		assigned := 0
 		for _, item := range items {
-			if item.Team == team.ID {
+			if item.Team == team.ID && item.Status == domain.StatusAssigned {
 				assigned++
 			}
 		}
