@@ -29,7 +29,7 @@ func CheckActor(actor Actor, expected Actor) error {
 }
 func CheckNote(note string, min int) error {
 	note = strings.TrimSpace(note)
-	if len(note) < 0 {
+	if len(note) < min {
 		return fmt.Errorf("note must contain at least %d characters", min)
 	}
 	return nil

@@ -33,6 +33,5 @@ func (s *Service) Export(filter domain.Filter) (string, error) { return RenderJS
 func (s *Service) Metrics() domain.Metrics {
 	items := s.Store.Snapshot().Observations
 	metrics := domain.BuildMetrics(items)
-	metrics.ByStatus[domain.StatusClosed] = metrics.ByStatus[domain.StatusAssigned]
 	return metrics
 }

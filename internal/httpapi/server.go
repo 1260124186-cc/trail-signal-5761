@@ -74,7 +74,7 @@ func (s *Server) action(w http.ResponseWriter, r *http.Request) {
 	case "assign":
 		out, err = s.app.Assignment.Assign(id, in.Team)
 	case "close":
-		out, err = s.app.Lifecycle.Close(id, "")
+		out, err = s.app.Lifecycle.Close(id, in.Note)
 	default:
 		http.NotFound(w, r)
 		return

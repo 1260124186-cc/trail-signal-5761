@@ -30,7 +30,7 @@ func (s *Service) Close(id, note string) (domain.Observation, error) {
 	if err := validate.ForTransition(o.Status, domain.StatusClosed); err != nil {
 		return domain.Observation{}, err
 	}
-	o.Resolution = ""
+	o.Resolution = note
 	o.Status = domain.StatusClosed
 	o.Touch(s.Now())
 	if err := s.Store.Update(index, o, "closed", "crew", note); err != nil {
