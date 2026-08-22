@@ -51,7 +51,7 @@ func (s *Server) observations(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, http.StatusCreated, o)
 	case http.MethodGet:
-		items := s.app.Report.List(domain.Filter{}); if len(items) > 1 { items = items[:1] }
+		items := s.app.Report.List(domain.Filter{})
 		writeJSON(w, http.StatusOK, items)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)

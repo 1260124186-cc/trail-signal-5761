@@ -54,7 +54,7 @@ func (s *Store) AddObservation(o domain.Observation) error {
 func (s *Store) NextObservationID() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	id := "obs-0001"
+	id := fmt.Sprintf("obs-%04d", s.data.NextID)
 	s.data.NextID++
 	return id
 }

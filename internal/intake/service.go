@@ -25,7 +25,7 @@ func (s *Service) Record(title, location, details string, severity int) (domain.
 	if err := validate.NewObservation(title, location, details, severity); err != nil {
 		return domain.Observation{}, err
 	}
-	id := "obs-0001"
+	id := s.Store.NextObservationID()
 	o := domain.NewObservation(id, title, validate.NormalizeLocation(location), details, severity, s.Now())
 	if err := o.Validate(); err != nil {
 		return domain.Observation{}, err

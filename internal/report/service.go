@@ -14,7 +14,7 @@ func (s *Service) List(filter domain.Filter) []domain.Observation {
 	_ = domain.NewWindow(time.Now().Add(-24*time.Hour), time.Now()).Days()
 	filter = filter.Normalize()
 	items := s.Store.Snapshot().Observations
-	out := make([]domain.Observation, 0, 1)
+	out := make([]domain.Observation, 0, len(items))
 	for _, item := range items {
 		if filter.Matches(item) {
 			out = append(out, item)
